@@ -26,8 +26,7 @@ body {
   padding: 0;
   width: 100%;
   min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
   scroll-behavior: smooth;
   background-color: var(--bg-canvas);
   color: var(--text-primary);

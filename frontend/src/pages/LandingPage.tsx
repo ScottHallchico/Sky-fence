@@ -131,6 +131,7 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
     gainPct: "56.3",
     macroF1: "0.990",
   });
+  const macroF1TargetRef = useRef<number>(0.99);
 
   useEffect(() => {
     let active = true;
@@ -142,7 +143,12 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
       if (!active) return;
       if (h.status === "fulfilled") setHealth(h.value);
       if (intg.status === "fulfilled") setIntegrations(intg.value);
-      if (met.status === "fulfilled") setMetrics(met.value);
+      if (met.status === "fulfilled") {
+        setMetrics(met.value);
+        if (met.value.classifier_evaluation?.macro_f1) {
+          macroF1TargetRef.current = met.value.classifier_evaluation.macro_f1;
+        }
+      }
     });
     return () => {
       active = false;
@@ -163,23 +169,88 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
         return;
       }
 
-      // 1. Hero Entrance (runs once on load)
+      // Reset metric counters so scrolling into #metrics-band reveals a clean count-up
+      setStatDisplay({
+        rawRmse: "0.00",
+        kalmanRmse: "0.00",
+        gainPct: "0.0",
+        macroF1: "0.000",
+      });
+
+      // 0. Global Header Scroll Progress Track
+      if (rootRef.current) {
+        animate(".nav-scroll-progress", {
+          scaleX: [0, 1],
+          ease: "linear",
+          autoplay: onScroll({
+            target: rootRef.current,
+            enter: "top top",
+            leave: "bottom bottom",
+            sync: 0.72,
+          }),
+        });
+      }
+
+      // 1. Hero Entrance + Idle Scroll Arrow + Hero Depth Parallax on Scroll
       createTimeline({
-        defaults: { ease: "outExpo", duration: 680 },
+        defaults: { ease: "outExpo", duration: 520 },
       })
         .add(".hero-enter", {
           opacity: [0, 1],
-          translateY: [20, 0],
-          delay: stagger(75),
+          translateY: [18, 0],
+          delay: stagger(50),
         })
         .add(
           ".hero-radar-card",
           {
             opacity: [0, 1],
             scale: [0.97, 1],
-            duration: 720,
+            duration: 540,
           },
-          "-=420",
+          "-=320",
+        );
+
+      animate(".hero-scroll-arrow", {
+        translateY: [0, 5, 0],
+        duration: 1600,
+        loop: true,
+        ease: "inOutSine",
+      });
+
+      createTimeline({
+        autoplay: onScroll({
+          target: ".hero-section",
+          enter: "top top",
+          leave: "top bottom",
+          sync: 0.68,
+        }),
+      })
+        .add(
+          ".hero-copy",
+          {
+            translateY: [0, -24],
+            opacity: [1, 0.35],
+            ease: "linear",
+          },
+          0,
+        )
+        .add(
+          ".hero-radar-stage",
+          {
+            translateY: [0, 28],
+            scale: [1, 0.96],
+            ease: "linear",
+          },
+          0,
+        )
+        .add(
+          ".hero-scroll-cue",
+          {
+            translateY: [0, -14],
+            opacity: [1, 0],
+            ease: "linear",
+          },
+          0,
         );
 
       // 2. Hero Radar Motion-Path + Drawable Trajectory Loop
@@ -232,18 +303,44 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
 
       heroLoopRef.current = radarTl;
 
-      // 3. Pipeline Signal Wires + Traveling Pulses + RMSE Counter (on scroll)
+      // 3. Pipeline Section Scroll Choreography (cards + SVG wires synced to scroll)
       const wires = svg.createDrawable(".pipeline-wire");
-      animate(wires, {
-        draw: ["0 0", "0 1"],
-        ease: "outCubic",
-        duration: 900,
-        delay: stagger(110),
+      createTimeline({
         autoplay: onScroll({
           target: "#pipeline-section",
-          enter: "bottom top",
+          enter: "88% top",
+          leave: "44% top",
+          sync: 0.68,
         }),
-      });
+      })
+        .add("#pipeline-section .section-head", {
+          translateY: [28, 0],
+          opacity: [0, 1],
+          duration: 360,
+          ease: "outCubic",
+        })
+        .add(
+          ".pipeline-card",
+          {
+            translateY: [34, 0],
+            scale: [0.95, 1],
+            opacity: [0, 1],
+            duration: 420,
+            delay: stagger(95),
+            ease: "outCubic",
+          },
+          120,
+        )
+        .add(
+          wires,
+          {
+            draw: ["0 0", "0 1"],
+            duration: 420,
+            delay: stagger(95),
+            ease: "outCubic",
+          },
+          220,
+        );
 
       animate(".pipeline-pulse", {
         translateX: [0, 22],
@@ -254,32 +351,181 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
         ease: "inOutSine",
       });
 
+      // 4. Verification Metrics Band (scroll-scrubbed bars + live RMSE counter)
       const counterState = {
         rawRmse: 0,
         kalmanRmse: 0,
         gainPct: 0,
-        macroF1: 0,
+        progress: 0,
       };
-      animate(counterState, {
-        rawRmse: 3.76,
-        kalmanRmse: 1.64,
-        gainPct: 56.3,
-        macroF1: 0.99,
-        duration: 1100,
-        ease: "outCubic",
+      createTimeline({
         autoplay: onScroll({
           target: "#metrics-band",
-          enter: "bottom top",
+          enter: "92% top",
+          leave: "58% top",
+          sync: 0.68,
         }),
-        onUpdate: () => {
-          setStatDisplay({
-            rawRmse: counterState.rawRmse.toFixed(2),
-            kalmanRmse: counterState.kalmanRmse.toFixed(2),
-            gainPct: counterState.gainPct.toFixed(1),
-            macroF1: counterState.macroF1.toFixed(3),
-          });
-        },
-      });
+      })
+        .add(
+          ".metric-card",
+          {
+            translateY: [26, 0],
+            opacity: [0, 1],
+            duration: 420,
+            delay: stagger(75),
+            ease: "outCubic",
+          },
+          0,
+        )
+        .add(
+          ".metric-bar-fill",
+          {
+            scaleX: [0, 1],
+            duration: 520,
+            delay: stagger(80),
+            ease: "outCubic",
+          },
+          140,
+        )
+        .add(
+          counterState,
+          {
+            rawRmse: 3.76,
+            kalmanRmse: 1.64,
+            gainPct: 56.3,
+            progress: 1,
+            duration: 600,
+            ease: "outCubic",
+            onUpdate: () => {
+              const f1 = counterState.progress * macroF1TargetRef.current;
+              setStatDisplay({
+                rawRmse: counterState.rawRmse.toFixed(2),
+                kalmanRmse: counterState.kalmanRmse.toFixed(2),
+                gainPct: counterState.gainPct.toFixed(1),
+                macroF1: f1.toFixed(3),
+              });
+            },
+          },
+          80,
+        );
+
+      // 5. Airspace Zones Scroll Reveal & SVG Blueprint Draw
+      const zoneDrawables = svg.createDrawable(".zone-blueprint-draw");
+      createTimeline({
+        autoplay: onScroll({
+          target: "#zones-section",
+          enter: "90% top",
+          leave: "44% top",
+          sync: 0.68,
+        }),
+      })
+        .add("#zones-section .section-head", {
+          translateY: [26, 0],
+          opacity: [0, 1],
+          duration: 360,
+          ease: "outCubic",
+        })
+        .add(
+          ".zone-selector",
+          {
+            translateX: [-26, 0],
+            opacity: [0, 1],
+            duration: 400,
+            delay: stagger(75),
+            ease: "outCubic",
+          },
+          100,
+        )
+        .add(
+          ".zone-detail-card",
+          {
+            translateX: [26, 0],
+            scale: [0.97, 1],
+            opacity: [0, 1],
+            duration: 460,
+            ease: "outCubic",
+          },
+          120,
+        )
+        .add(
+          zoneDrawables,
+          {
+            draw: ["0 0", "0 1"],
+            duration: 500,
+            delay: stagger(80),
+            ease: "outCubic",
+          },
+          220,
+        );
+
+      // 6. Integrations Cards & Top Trace Sweep on Scroll
+      createTimeline({
+        autoplay: onScroll({
+          target: "#integrations-section",
+          enter: "90% top",
+          leave: "48% top",
+          sync: 0.68,
+        }),
+      })
+        .add("#integrations-section .section-head", {
+          translateY: [26, 0],
+          opacity: [0, 1],
+          duration: 360,
+          ease: "outCubic",
+        })
+        .add(
+          ".lp-card",
+          {
+            translateY: [32, 0],
+            scale: [0.96, 1],
+            opacity: [0, 1],
+            duration: 440,
+            delay: stagger(95),
+            ease: "outCubic",
+          },
+          100,
+        )
+        .add(
+          ".lp-card__trace",
+          {
+            scaleX: [0, 1],
+            duration: 420,
+            delay: stagger(95),
+            ease: "outCubic",
+          },
+          200,
+        );
+
+      // 7. Closing CTA Radar Ring Draw & Rise on Scroll
+      const closingRings = svg.createDrawable(".closing-ring");
+      createTimeline({
+        autoplay: onScroll({
+          target: ".closing-section",
+          enter: "94% top",
+          leave: "66% top",
+          sync: 0.68,
+        }),
+      })
+        .add(
+          closingRings,
+          {
+            draw: ["0 0", "0 1"],
+            duration: 550,
+            delay: stagger(110),
+            ease: "outCubic",
+          },
+          0,
+        )
+        .add(
+          ".closing-box",
+          {
+            translateY: [28, 0],
+            opacity: [0, 1],
+            duration: 480,
+            ease: "outCubic",
+          },
+          80,
+        );
 
       self?.add("pulseZoneFocus", () => {
         animate("#zone-blueprint-active", {
@@ -349,6 +595,9 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
             Launch 3D Control Room
           </button>
         </div>
+        <div className="nav-scroll-track" aria-hidden="true">
+          <div className="nav-scroll-progress" />
+        </div>
       </header>
 
       <main id="top">
@@ -411,7 +660,8 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
             </div>
 
             {/* Hero Dealt Visual: Anime.js SVG Airspace Radar & Motion Path */}
-            <div className="hero-radar-card">
+            <div className="hero-radar-stage">
+              <div className="hero-radar-card">
               <div className="radar-card__header">
                 <div className="radar-status-group">
                   <span
@@ -593,7 +843,14 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
                 </span>
               </div>
             </div>
+            </div>
           </div>
+          <a href="#pipeline-section" className="hero-scroll-cue">
+            <span>SCROLL TO INSPECT ENGINE</span>
+            <span className="hero-scroll-arrow" aria-hidden="true">
+              ↓
+            </span>
+          </a>
         </section>
 
         {/* SECTION 2: 5-LAYER PIPELINE & ESTIMATION */}
@@ -674,7 +931,7 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
               <div className="metric-card">
                 <span className="metric-card__label">CLASSIFIER MACRO-F1</span>
                 <strong className="metric-card__num metric-card__num--emerald">
-                  {evalReport ? evalReport.macro_f1.toFixed(3) : statDisplay.macroF1}
+                  {statDisplay.macroF1}
                 </strong>
                 <div className="metric-bar-track">
                   <div className="metric-bar-fill metric-bar-fill--emerald" style={{ width: "99%" }} />
@@ -755,6 +1012,29 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
                     fill="#162030"
                     stroke="rgba(226,232,240,0.2)"
                   />
+                  <line
+                    x1="210"
+                    y1="56"
+                    x2="210"
+                    y2="274"
+                    stroke="rgba(226,232,240,0.45)"
+                    strokeWidth="1.4"
+                    strokeDasharray="10 8"
+                  />
+                  <path
+                    className="zone-blueprint-draw"
+                    d="M 194 45 H 226 V 285 H 194 Z"
+                    fill="none"
+                    stroke="rgba(226,232,240,0.55)"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    className="zone-blueprint-draw"
+                    d="M 22 24 H 438 V 296 H 22 Z"
+                    fill="none"
+                    stroke="rgba(56,189,248,0.22)"
+                    strokeWidth="1"
+                  />
 
                   {AIRSPACE_ZONES.map((z) => {
                     const isSelected = z.id === selectedZone.id;
@@ -830,6 +1110,7 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
 
             <div className="integrations-grid">
               <article className="lp-card">
+                <span className="lp-card__trace" aria-hidden="true" />
                 <div className="lp-card__head">
                   <span className="lp-card__tag">Cyberwave v0.7.6</span>
                   <span className="lp-status">
@@ -848,6 +1129,7 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
               </article>
 
               <article className="lp-card">
+                <span className="lp-card__trace" aria-hidden="true" />
                 <div className="lp-card__head">
                   <span className="lp-card__tag">Adaption v0.21.0</span>
                   <span className="lp-status">Schema Validated</span>
@@ -862,6 +1144,7 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
               </article>
 
               <article className="lp-card">
+                <span className="lp-card__trace" aria-hidden="true" />
                 <div className="lp-card__head">
                   <span className="lp-card__tag">Prune SDK v0.3.6</span>
                   <span className="lp-status">
@@ -884,6 +1167,27 @@ export function LandingPage({ onLaunchControlRoom }: LandingPageProps) {
 
         {/* CLOSING CTA */}
         <section className="closing-section">
+          <svg
+            className="closing-radar-bg"
+            viewBox="0 0 560 240"
+            aria-hidden="true"
+          >
+            <path
+              className="closing-ring"
+              d="M 80 220 A 200 200 0 0 1 480 220"
+              fill="none"
+              stroke="rgba(56, 189, 248, 0.28)"
+              strokeWidth="1.2"
+            />
+            <path
+              className="closing-ring"
+              d="M 140 220 A 140 140 0 0 1 420 220"
+              fill="none"
+              stroke="rgba(16, 185, 129, 0.28)"
+              strokeWidth="1.2"
+              strokeDasharray="6 6"
+            />
+          </svg>
           <div className="landing-wrap closing-box">
             <h2>Fly the virtual rogue drone and watch the stack respond.</h2>
             <p>

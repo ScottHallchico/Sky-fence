@@ -22,6 +22,7 @@ interface TopBarProps {
   onSelectScenario: (scenarioId: string) => void;
   onCameraModeChange: (mode: CameraMode) => void;
   onToggleLayer: (layer: keyof LayerVisibility) => void;
+  onOpenLanding?: () => void;
 }
 
 function getConnectionTone(
@@ -84,6 +85,7 @@ export function TopBar({
   onSelectScenario,
   onCameraModeChange,
   onToggleLayer,
+  onOpenLanding,
 }: TopBarProps) {
   const connTone = getConnectionTone(connectionStatus, backendReachable);
   const connLabel = getConnectionLabel(connectionStatus, backendReachable);
@@ -95,6 +97,19 @@ export function TopBar({
   return (
     <header className="top-bar glass-panel">
       <div className="top-bar__brand">
+        {onOpenLanding && (
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              onOpenLanding();
+            }}
+            title="Return to overview landing page"
+          >
+            ← Overview
+          </button>
+        )}
         <div className="brand-emblem" aria-hidden="true">
           <span className="brand-emblem__ring" />
           <span className="brand-emblem__core" />

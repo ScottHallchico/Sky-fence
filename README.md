@@ -24,6 +24,7 @@
 ![Three.js](https://img.shields.io/badge/Three.js-0.174.0-000000?style=flat-square&logo=threedotjs&logoColor=white)
 ![React Three Fiber](https://img.shields.io/badge/R3F-9.8.2-0f172a?style=flat-square)
 ![Drei](https://img.shields.io/badge/Drei-10.7.9-334155?style=flat-square)
+![Anime.js](https://img.shields.io/badge/Anime.js-5.0.1-F74F4D?style=flat-square)
 
 **Sponsor Platforms**  
 ![Cyberwave](https://img.shields.io/badge/Cyberwave-0.7.6_(playground)-0EA5E9?style=flat-square)
@@ -73,6 +74,7 @@ SkyFence is a local-first, simulation-first civilian airspace safety and inciden
 | `three` | `0.174.0` | WebGL 3D engine |
 | `@react-three/fiber` | `9.8.2` | Declarative React Three.js renderer |
 | `@react-three/drei` | `10.7.9` | `OrbitControls` & 3D helpers |
+| `animejs` | `5.0.1` | Landing page timeline, SVG path & scroll animations |
 | `typescript` | `5.9.3` | Strict static typing |
 | `vite` | `8.4.2` | Dev server & production bundler |
 | `@vitejs/plugin-react` | `6.3.1` | React fast refresh & build plugin |
@@ -165,6 +167,7 @@ skyfence/
 │   ├── vite.config.ts
 │   └── src/
 │       ├── App.tsx
+│       ├── pages/                            # LandingPage (Anime.js) & ControlRoom (3D R3F)
 │       ├── types/simulation.ts
 │       ├── api/                              # Typed REST & auto-reconnecting WS clients
 │       ├── hooks/                            # useSimulationSocket & useKeyboardControls

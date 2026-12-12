@@ -1,7 +1,34 @@
 # SkyFence — Autonomous Airspace Safety & Incident-Response Digital Twin
 
-**Version:** `0.2.0` (`0.2.0-full`)  
-**Status:** Full Vertical Prototype (Simulation, State Estimation, Geofencing, Incident Workflow, 3D Control Room, Cyberwave + Prune + Adaption Integrations)
+[![Version](https://img.shields.io/badge/version-0.2.0--full-0ea5e9?style=for-the-badge)](https://github.com/ScottHallchico/Sky-fence)
+[![Status](https://img.shields.io/badge/tests-32%20passed-22c55e?style=for-the-badge&logo=pytest&logoColor=white)](#testing--verification)
+[![Mode](https://img.shields.io/badge/simulation-software--only-64748b?style=for-the-badge)](#safety--certification-disclaimer)
+
+### Tech Stack
+
+**Backend & ML**  
+![Python](https://img.shields.io/badge/Python-3.14.7_(3.12%2B)-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.168.0-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Uvicorn](https://img.shields.io/badge/Uvicorn-0.56.0-1e293b?style=flat-square)
+![Pydantic](https://img.shields.io/badge/Pydantic-2.14.4-E92063?style=flat-square&logo=pydantic&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-2.5.5-013243?style=flat-square&logo=numpy&logoColor=white)
+![SciPy](https://img.shields.io/badge/SciPy-1.18.1-8CAAE6?style=flat-square&logo=scipy&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10.0-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-9.2.0-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+
+**Frontend & 3D**  
+![React](https://img.shields.io/badge/React-19.3.1-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8.4.2-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-0.174.0-000000?style=flat-square&logo=threedotjs&logoColor=white)
+![React Three Fiber](https://img.shields.io/badge/R3F-9.8.2-0f172a?style=flat-square)
+![Drei](https://img.shields.io/badge/Drei-10.7.9-334155?style=flat-square)
+
+**Sponsor Platforms**  
+![Cyberwave](https://img.shields.io/badge/Cyberwave-0.7.6_(playground)-0EA5E9?style=flat-square)
+![Adaption](https://img.shields.io/badge/Adaption-0.21.0-8B5CF6?style=flat-square)
+![Prune](https://img.shields.io/badge/Prune_SDK-0.3.6_(Ed25519)-10B981?style=flat-square)
 
 SkyFence is a local-first, simulation-first civilian airspace safety and incident-response digital twin. An authoritative Python simulation engine generates virtual drone flight kinematics over a fictional regional airport, feeds noisy/incomplete position observations into a 6-DOF Kalman filter, evaluates deterministic 3D geofence rules and operational risk, synchronizes pose & alerts to a Cyberwave digital twin, and optionally enriches operator incident explanations through Prune AI governance with cryptographically verified Ed25519 receipts.
 

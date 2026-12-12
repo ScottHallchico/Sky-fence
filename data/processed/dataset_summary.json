@@ -1,0 +1,19 @@
+{
+  "dataset_version": "v1.0-simulator-structured",
+  "dataset_source": "simulator_structured",
+  "adaption_status": "fallback",
+  "train_seeds": [
+    100,
+    101,
+    102,
+    103
+  ],
+  "test_seeds": [
+    200,
+    201
+  ],
+  "train_rows_valid": 450,
+  "train_rows_rejected_or_deduped": 30,
+  "test_rows_valid": 232,
+  "test_rows_rejected_or_deduped": 8
+}

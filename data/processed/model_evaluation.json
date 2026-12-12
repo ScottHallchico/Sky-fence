@@ -1,0 +1,61 @@
+{
+  "model_path": "models/risk_classifier.joblib",
+  "dataset_source": "simulator_structured",
+  "train_samples": 450,
+  "test_samples": 232,
+  "classes": [
+    "routine",
+    "needs_review",
+    "high_operational_risk"
+  ],
+  "macro_f1": 0.9897,
+  "weighted_f1": 0.9914,
+  "routine_false_positive_rate": 0.0,
+  "per_class": {
+    "routine": {
+      "precision": 0.9889,
+      "recall": 1.0,
+      "f1": 0.9944,
+      "support": 89
+    },
+    "needs_review": {
+      "precision": 0.98,
+      "recall": 0.98,
+      "f1": 0.98,
+      "support": 50
+    },
+    "high_operational_risk": {
+      "precision": 1.0,
+      "recall": 0.9892,
+      "f1": 0.9946,
+      "support": 93
+    }
+  },
+  "confusion_matrix": [
+    [
+      89,
+      0,
+      0
+    ],
+    [
+      1,
+      49,
+      0
+    ],
+    [
+      0,
+      1,
+      92
+    ]
+  ],
+  "tracking_and_latency_eval": {
+    "eval_seed": 999,
+    "noise_std_m": 2.2,
+    "dropout_prob": 0.12,
+    "sample_count": 210,
+    "estimation_rmse_m": 1.6407,
+    "raw_observation_rmse_m": 3.7561,
+    "rmse_improvement_pct": 56.32,
+    "detection_latency_s": 0.0
+  }
+}
